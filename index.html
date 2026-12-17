@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Βαθμολόγιο</title>
+<meta name="theme-color" content="#1d5b6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--tx:#17262c;--mut:#5d7078;--ac:#1d5b6b;--acx:#fff;--bd:#d6e0e4;--bad:#b3261e;--ok:#e3f0ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10191d;--card:#18252b;--tx:#e6eef0;--mut:#93a7ae;--ac:#6cc2d6;--acx:#0b1a1f;--bd:#2a3c43;--bad:#ff8a80;--ok:#1d3a3a}}
+:root[data-theme="dark"]{--bg:#10191d;--card:#18252b;--tx:#e6eef0;--mut:#93a7ae;--ac:#6cc2d6;--acx:#0b1a1f;--bd:#2a3c43;--bad:#ff8a80;--ok:#1d3a3a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:26px;margin:6px 0 12px}h2{font-size:21px;margin:4px 0 10px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.top h2{margin:0;flex:1}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--ac);color:var(--acx);min-height:48px}
+button.s{background:var(--card);color:var(--ac);border:1.5px solid var(--bd)}button.d{background:var(--card);color:var(--bad);border:1.5px solid var(--bd)}
+button.sm{min-height:40px;padding:6px 12px;font-size:15px}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1.5px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);min-height:48px}
+input.bad{border-color:var(--bad)}label{display:block;margin:10px 0 4px;color:var(--mut);font-size:15px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:8px 0}
+.row{display:flex;align-items:center;gap:10px;padding:13px 6px;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
+.row .n{width:30px;color:var(--mut);text-align:right}.row .t{flex:1}.row small,.mut{color:var(--mut);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.g{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin:8px 0}
+.sg{grid-column:1/-1;background:var(--ok);border-radius:10px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center}
+details{margin:8px 0}summary{padding:12px 0;color:var(--ac);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse}th,td{padding:4px;border-bottom:1px solid var(--bd);white-space:nowrap}th{font-size:14px;color:var(--mut)}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--card);padding:8px;min-width:130px}td input{width:72px;min-height:42px;padding:6px;text-align:center}
+#m{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#m>div{background:var(--bg);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:16px;max-height:90%;overflow:auto}
+#t{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;display:none;z-index:10}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="m"></div><div id="t"></div>
+<script>
+const K="vathmologio_v1";
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=s=>document.querySelector(s);
+function defYear(){const d=new Date(),y=d.getFullYear(),s=d.getMonth()>=8?y:y-1;return s+"–"+(s+1)}
+let S=(()=>{try{const r=localStorage.getItem(K);if(r)return JSON.parse(r)}catch(e){}return{year:defYear(),avg:true,classes:[]}})();
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("Η αποθήκευση απέτυχε")}}
+function toast(t){const e=$("#t");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2200)}
+function tpl(){const c=(n,t,g,w)=>({id:uid(),name:n,type:t,g:g,w:w});
+return[c("Τεστ 1","test","Α",1),c("Τεστ 2","test","Α",1),c("Διαγώνισμα 1","exam","Α",2),c("Α΄ Τετράμηνο","term","Α",1),
+c("Τεστ 3","test","Β",1),c("Τεστ 4","test","Β",1),c("Διαγώνισμα 2","exam","Β",2),c("Β΄ Τετράμηνο","term","Β",1)]}
+let v={n:"home"};
+const go=(n,o)=>{v=Object.assign({n},o);render();scrollTo(0,0)};
+const cls=()=>S.classes.find(c=>c.id===v.cid),stu=()=>cls().students.find(s=>s.id===v.sid);
+const num=x=>{const n=parseFloat(String(x).replace(",","."));return isNaN(n)?null:n};
+function sugg(c,s,g){let a=0,w=0;c.cols.forEach(k=>{if(k.type!=="term"&&k.g===g){const n=num(s.g[k.id]);if(n!==null){a+=n*k.w;w+=k.w}}});return w?Math.round(a/w*10)/10:null}
+const byName=(a,b)=>(a.last+" "+a.first).localeCompare(b.last+" "+b.first,"el");
+function modal(h){const m=$("#m");m.innerHTML="<div>"+h+"</div>";m.style.display="flex"}
+const close=()=>{$("#m").style.display="none"};
+function ask(msg,fn){window._f=fn;modal(`<p>${esc(msg)}</p><div class="btns"><button class="d" onclick="close();_f()">Ναι, διαγραφή</button><button class="s" onclick="close()">Άκυρο</button></div>`)}
+function render(){app.innerHTML=({home,cl,st,tb,cols,bk})[v.n]()}
+const app=$("#app");
+function home(){return`<h1>Βαθμολόγιο</h1><label>Σχολικό έτος</label><input value="${esc(S.year)}" onchange="S.year=this.value;save()">
+<h2 style="margin-top:18px">Τμήματα</h2>${S.classes.map(c=>`<div class="card row" onclick="go('cl',{cid:'${c.id}'})"><div class="t"><b>${esc(c.name)}</b><br><small>${c.students.length} μαθητές</small></div>›</div>`).join("")||'<div class="empty">Δεν υπάρχουν τμήματα ακόμη.<br>Πάτησε «Νέο τμήμα» για να ξεκινήσεις.</div>'}
+<div class="btns"><button onclick="newClass()">+ Νέο τμήμα</button><button class="s" onclick="go('bk')">Αντίγραφο ασφαλείας</button></div>`}
+function newClass(){modal(`<h2>Νέο τμήμα</h2><label>Όνομα (π.χ. Α1 – Μαθηματικά)</label><input id="nm"><div class="btns"><button onclick="addClass()">Δημιουργία</button><button class="s" onclick="close()">Άκυρο</button></div>`)}
+function addClass(){const n=$("#nm").value.trim();if(!n)return toast("Γράψε ένα όνομα");S.classes.push({id:uid(),name:n,cols:tpl(),students:[]});save();close();render()}
+function cl(){const c=cls();return`<div class="top"><button class="s sm" onclick="go('home')">‹ Πίσω</button><h2>${esc(c.name)}</h2></div>
+<input id="q" placeholder="Αναζήτηση μαθητή" value="${esc(v.q||"")}" oninput="v.q=this.value;$('#list').innerHTML=list()">
+<div class="btns"><button onclick="newStu()">+ Μαθητής</button><button class="s" onclick="paste()">Επικόλληση λίστας</button><button class="s" onclick="go('tb',{cid:'${c.id}'})">Πίνακας</button><button class="s" onclick="go('cols',{cid:'${c.id}'})">Στήλες</button></div>
+<div class="card" id="list">${list()}</div>
+<button class="d sm" onclick="ask('Διαγραφή ολόκληρου του τμήματος και των βαθμών του;',()=>{S.classes=S.classes.filter(x=>x.id!=='${c.id}');save();go('home')})">Διαγραφή τμήματος</button>`}
+function list(){const c=cls(),q=(v.q||"").toLowerCase();const r=c.students.map((s,i)=>[s,i+1]).filter(([s])=>(s.last+" "+s.first).toLowerCase().includes(q));
+return r.map(([s,i])=>`<div class="row" onclick="go('st',{cid:'${c.id}',sid:'${s.id}'})"><span class="n">${i}</span><span class="t">${esc(s.last)} ${esc(s.first)}</span>›</div>`).join("")||'<div class="empty">Δεν βρέθηκαν μαθητές.</div>'}
+function newStu(){modal(`<h2>Νέος μαθητής</h2><label>Επώνυμο</label><input id="l"><label>Όνομα</label><input id="f"><div class="btns"><button onclick="addStu()">Προσθήκη</button><button class="s" onclick="close()">Άκυρο</button></div>`)}
+function mk(l,f,p,a){return{id:uid(),am:a||"",last:l,first:f,parent:p||"",notes:"",other:"",g:{}}}
+function addStu(){const l=$("#l").value.trim();if(!l)return toast("Γράψε επώνυμο");const c=cls();c.students.push(mk(l,$("#f").value.trim()));c.students.sort(byName);save();close();render()}
+function paste(){modal(`<h2>Επικόλληση λίστας</h2><p class="mut">Ένας μαθητής ανά γραμμή: «Επώνυμο Όνομα». Από Excel μπορείς να επικολλήσεις στήλες: Επώνυμο, Όνομα, Πατρώνυμο, Αρ. μητρώου.</p><textarea id="pt" rows="8"></textarea><div class="btns"><button onclick="doPaste()">Εισαγωγή</button><button class="s" onclick="close()">Άκυρο</button></div>`)}
+function doPaste(){const c=cls();let n=0;$("#pt").value.split("\n").forEach(l=>{l=l.trim();if(!l)return;let p=l.includes("\t")?l.split("\t"):l.includes(";")?l.split(";"):l.split(/\s+/);p=p.map(x=>x.trim());
+const f=l.includes("\t")||l.includes(";")?p[1]:p.slice(1).join(" ");c.students.push(mk(p[0],f||"",l.includes("\t")||l.includes(";")?p[2]:"",p[3]));n++});c.students.sort(byName);save();close();render();toast(n+" μαθητές προστέθηκαν")}
+function fld(k,l){return`<label>${l}</label><input value="${esc(stu()[k])}" onchange="stu().${k}=this.value;save()">`}
+function st(){const c=cls(),s=stu(),i=c.students.indexOf(s);
+return`<div class="top"><button class="s sm" onclick="go('cl',{cid:'${c.id}'})">‹ Λίστα</button><h2>${i+1}. ${esc(s.last)} ${esc(s.first)}</h2></div>
+<div class="card"><div class="g">${c.cols.map(k=>{const n=num(s.g[k.id]),bad=s.g[k.id]&&(n===null||n<0||n>20),sg=k.type==="term"&&S.avg?sugg(c,s,k.g):null;
+return`<span>${esc(k.name)}</span><input inputmode="decimal" class="${bad?"bad":""}" value="${esc(s.g[k.id]||"")}" onchange="stu().g['${k.id}']=this.value;save();render()">`+(sg!==null?`<div class="sg"><small>Προτεινόμενος μέσος όρος: <b>${sg}</b></small><button class="sm s" onclick="stu().g['${k.id}']='${sg}';save();render()">Χρήση</button></div>`:"")}).join("")}</div></div>
+<details><summary>Στοιχεία μαθητή</summary>${fld("last","Επώνυμο")}${fld("first","Όνομα")}${fld("parent","Όνομα πατέρα / μητέρας")}${fld("am","Αριθμός μητρώου")}${fld("notes","Παρατηρήσεις")}${fld("other","Άλλο")}</details>
+<button class="d sm" onclick="ask('Διαγραφή του μαθητή;',()=>{c=cls();c.students=c.students.filter(x=>x.id!=='${s.id}');save();go('cl',{cid:'${c.id}'})})">Διαγραφή μαθητή</button>`}
+function tb(){const c=cls();return`<div class="top"><button class="s sm" onclick="go('cl',{cid:'${c.id}'})">‹ Πίσω</button><h2>${esc(c.name)}</h2></div>
+<div class="tw"><table><tr><th>Μαθητής</th>${c.cols.map(k=>`<th>${esc(k.name)}</th>`).join("")}</tr>${c.students.map(s=>`<tr><td>${esc(s.last)} ${esc(s.first)}</td>${c.cols.map(k=>`<td><input inputmode="decimal" value="${esc(s.g[k.id]||"")}" oninput="cls().students.find(x=>x.id==='${s.id}').g['${k.id}']=this.value;save()"></td>`).join("")}</tr>`).join("")}</table></div>`}
+function cols(){const c=cls();return`<div class="top"><button class="s sm" onclick="go('cl',{cid:'${c.id}'})">‹ Πίσω</button><h2>Στήλες βαθμών</h2></div>
+<p class="mut">Μετονόμασε, πρόσθεσε ή αφαίρεσε στήλες. Ο τύπος «Τετράμηνο» είναι ο τελικός βαθμός της περιόδου και παίρνει πρόταση μέσου όρου από τις στήλες της ίδιας περιόδου.</p>
+<label><input type="checkbox" style="width:auto;min-height:0" ${S.avg?"checked":""} onchange="S.avg=this.checked;save()"> Πρόταση μέσου όρου (κλίμακα 0–20)</label>
+${c.cols.map((k,i)=>`<div class="card"><input value="${esc(k.name)}" onchange="cls().cols[${i}].name=this.value;save()">
+<div style="display:grid;grid-template-columns:1fr 1fr 80px;gap:8px;margin-top:8px"><select onchange="cls().cols[${i}].type=this.value;save()">${[["test","Τεστ"],["exam","Διαγώνισμα"],["term","Τετράμηνο"]].map(([a,b])=>`<option value="${a}" ${k.type===a?"selected":""}>${b}</option>`).join("")}</select>
+<select onchange="cls().cols[${i}].g=this.value;save()">${["Α","Β"].map(a=>`<option ${k.g===a?"selected":""}>${a}</option>`).join("")}</select>
+<input inputmode="decimal" value="${k.w}" title="Βαρύτητα" onchange="cls().cols[${i}].w=num(this.value)||1;save()"></div>
+<div class="btns"><button class="s sm" onclick="mv(${i},-1)">↑</button><button class="s sm" onclick="mv(${i},1)">↓</button><button class="d sm" onclick="ask('Διαγραφή της στήλης και των βαθμών της;',()=>{cls().cols.splice(${i},1);save();render()})">Διαγραφή</button></div></div>`).join("")}
+<button onclick="cls().cols.push({id:uid(),name:'Νέα στήλη',type:'test',g:'Α',w:1});save();render()">+ Νέα στήλη</button>`}
+function mv(i,d){const a=cls().cols,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
+function bk(){return`<div class="top"><button class="s sm" onclick="go('home')">‹ Πίσω</button><h2>Αντίγραφο ασφαλείας</h2></div>
+<p class="mut">Τα δεδομένα μένουν μόνο σε αυτό το κινητό. Κράτα ένα αντίγραφο: πάτησε «Δημιουργία αντιγράφου», αντίγραψε το κείμενο και στείλ' το στον εαυτό σου (email ή σημειώσεις). Για επαναφορά, επικόλλησέ το εδώ και πάτα «Επαναφορά».</p>
+<textarea id="bx" rows="9"></textarea>
+<div class="btns"><button onclick="$('#bx').value=JSON.stringify(S);$('#bx').select();try{document.execCommand('copy');toast('Αντιγράφηκε')}catch(e){}">Δημιουργία αντιγράφου</button><button class="s" onclick="restore()">Επαναφορά</button><button class="s" onclick="dl()">Λήψη αρχείου</button></div>
+<h2 style="margin-top:18px">Εξαγωγή σε Excel (CSV)</h2>${S.classes.map(c=>`<button class="s sm" style="margin:4px 4px 0 0" onclick="csv('${c.id}')">${esc(c.name)}</button>`).join("")||'<p class="mut">Δεν υπάρχουν τμήματα.</p>'}`}
+function dl(){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="vathmologio-"+new Date().toISOString().slice(0,10)+".json";a.click()}catch(e){toast("Η λήψη απέτυχε")}}
+function restore(){try{const d=JSON.parse($("#bx").value);if(!d.classes)throw 0;ask("Η επαναφορά θα αντικαταστήσει όλα τα τρέχοντα δεδομένα.",()=>{S=d;save();go("home");toast("Έγινε επαναφορά")})}catch(e){toast("Το κείμενο δεν είναι έγκυρο αντίγραφο")}}
+function csv(id){const c=S.classes.find(x=>x.id===id),q=x=>'"'+String(x||"").replace(/"/g,'""')+'"';
+$("#bx").value=[["α/α","Αρ. μητρώου","Επώνυμο","Όνομα","Πατρώνυμο"].concat(c.cols.map(k=>k.name)),...c.students.map((s,i)=>[i+1,s.am,s.last,s.first,s.parent].concat(c.cols.map(k=>s.g[k.id]||"")))].map(r=>r.map(q).join(";")).join("\n");$("#bx").select();try{document.execCommand("copy");toast("Αντιγράφηκε· επικόλλησέ το σε Excel")}catch(e){}}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
